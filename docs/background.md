@@ -1,0 +1,45 @@
+# Background and related work
+
+## Where the mechanisms work
+
+| Approach and primary sources | Mechanism | Relevance and limit |
+|---|---|---|
+| [AQM](https://www.rfc-editor.org/rfc/rfc7567), [CoDel](https://www.rfc-editor.org/rfc/rfc8289), [FQ-CoDel](https://www.rfc-editor.org/rfc/rfc8290) | Deep standing queues create bufferbloat. CoDel tracks minimum packet sojourn over an interval and marks or drops under persistent delay. Fair queuing schedules separate flow queues. | Needs control at the queue. End-to-end RTT includes both directions and processing. Multiple flows can defeat per-flow fairness. |
+| [CAKE paper](https://arxiv.org/abs/1804.07617), [OpenWrt SQM scripts](https://github.com/tohojo/sqm-scripts), [LibreQoS](https://github.com/LibreQoE/LibreQoS) | Shaping moves the bottleneck to a managed scheduler. CAKE combines shaping, flow isolation, AQM and overhead accounting. LibreQoS targets network operators. | Requires privileged router or inline infrastructure with enough CPU. A fixed shaper wastes capacity on variable links or loses queue control when capacity falls. |
+| [cake-autorate](https://github.com/lynxthecat/cake-autorate) | Adjusts shaping rates using load and reflector delays. | Closest practical comparator. Requires shaper control and active measurements. Reflector noise and reverse-path delays matter. |
+| [TCP Vegas](https://www.cs.arizona.edu/sites/default/files/TR94-04.pdf), [LEDBAT](https://www.rfc-editor.org/rfc/rfc6817) | Vegas compares expected and actual rates using base RTT. LEDBAT targets excess one-way delay for background transfers. | Transport feedback required. Persistent queues contaminate the baseline. Clock drift affects one-way estimates and aggressive competing traffic may starve a yielding flow. |
+| [TCP congestion avoidance](https://www.rfc-editor.org/rfc/rfc5681), [BBR](https://research.google/pubs/bbr-congestion-based-congestion-control/), [Linux source](https://github.com/torvalds/linux/blob/master/net/ipv4/tcp_bbr.c) | AIMD provides a simple response rule. BBR models bottleneck delivery rate and propagation delay to pace traffic and bound inflight data. | Loss can be late. A passive interface byte rate cannot supply BBR's delivery samples. [ACK compression](https://www.rfc-editor.org/rfc/rfc3449) can bunch transmissions and inflate short rate estimates. |
+| [GCC draft](https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02), [current code](https://webrtc.googlesource.com/src/+/refs/heads/main/modules/congestion_controller/goog_cc/), [TWCC draft](https://datatracker.ietf.org/doc/draft-holmer-rmcat-transport-wide-cc-extensions-01/), [RFC 8888](https://www.rfc-editor.org/rfc/rfc8888), [SCReAM](https://www.rfc-editor.org/rfc/rfc8298) | Transport-wide sequence and arrival feedback supports delay-trend estimation. GCC adapts media sending. SCReAM couples a congestion window to paced media and encoder control. | Feedback formats and algorithms are separate. Drafts do not define every deployed implementation. Requires media integration. Avoid two independent loops fighting over one stream. |
+| [Traffic conditioning](https://www.rfc-editor.org/rfc/rfc3290) | A token bucket permits accumulated burst credit. A leaky-bucket pacer drains at a bounded rate. | Limit credit to a few packets and bound the producer queue. Slow the producer or discard obsolete test frames before enqueue. A deep sender queue merely relocates delay. |
+
+## Windows and measurement tools
+
+| Tool | Practical boundary |
+|---|---|
+| [Flent RRUL](https://flent.org/tests.html), [iperf3](https://software.es.net/iperf/invoking.html), [Waveform](https://www.waveform.com/tools/bufferbloat) | RRUL measures responsiveness amid bidirectional flows. iperf3 supplies configurable client/server load. Waveform offers an external browser loaded-latency check. No router control needed for clients. These generate traffic, require peers or external services and cannot establish queue location alone. None run here. |
+| [IP Helper](https://learn.microsoft.com/en-us/windows/win32/api/netioapi/nf-netioapi-getifentry2), [ICMP](https://learn.microsoft.com/en-us/windows/win32/api/icmpapi/nf-icmpapi-icmpsendecho), [TCP path stats](https://learn.microsoft.com/en-us/windows/win32/api/tcpestats/ns-tcpestats-tcp_estats_path_rw_v0) | Read interface totals in user space. Echo is active and may be deprioritized or rate limited. TCP path collection defaults off. Do not silently enable it. Prefer timing already exposed by a consenting app. |
+| [TCP owner table](https://learn.microsoft.com/en-us/windows/win32/api/iphlpapi/nf-iphlpapi-getextendedtcptable), [ETW TCP events](https://learn.microsoft.com/en-us/windows/win32/etw/tcpip), [session permissions](https://learn.microsoft.com/en-us/windows/win32/etw/controlling-event-tracing-sessions) | PID ownership alone gives no byte counts. Kernel tracing can require elevation. Dropped events and PID reuse complicate attribution. |
+| [Policy QoS](https://learn.microsoft.com/en-us/powershell/module/netqos/new-netqospolicy), [WFP](https://learn.microsoft.com/en-us/windows/win32/fwp/about-windows-filtering-platform) | Admin policy can throttle matching outbound traffic. DSCP depends on downstream treatment. WFP offers permission-controlled filters, with kernel callouts for custom deep handling. Neither supplies automatic path diagnosis. |
+| [WinDivert](https://reqrypt.org/windivert-doc.html), [NetLimiter](https://netlimiter.com/docs/internals/3-netlimiter-components) | WinDivert uses a driver and admin access for diversion. NetLimiter uses an installed driver and service for rules. Neither is required here. |
+
+Without router access we can limit our own offered load, including cooperative download requests, observe correlations and test whether backing off helps. We cannot unsend a download already queued upstream, enforce fairness on other devices, guarantee priority or infer unused capacity from idle throughput. The [simulation](../SIMULATION.md) tests how a sender might respond when delay remains high after several cuts.
+
+## Related projects · 2026-12-27
+
+Targeted review of public code and project documentation. These projects provide context. None was benchmarked here.
+
+| Project | Overlap and decision |
+|---|---|
+| [download-autorate controller](https://github.com/kejoat/download-autorate/blob/91787b0c685cd801fd731794aa5021be14a046e8/app/download_autorate.py#L722-L761) | Closest match. Uses TCP timing, recent high-delay observations and client utilization to cut or restore qBittorrent and SABnzbd limits. It also abstains when no eligible client is busy. |
+| [Qbee](https://github.com/ZyPulse-zy/qbee-game-speed-limiter/tree/44df3e2ce11977dd4ae1fb0895642071b5820a9d) | Toggles client limits around gameplay. A game-triggered fixed limit is a meaningful low-complexity baseline. |
+| [Throttle engine](https://github.com/FrancescoCoding/Throttle/blob/2be3a1d1e4d2e086446490df7b5a9f5ca7c67543/src/backend/engine.rs#L85-L108) and [Windows QoS Trafficer](https://github.com/pleware/windows-qos-trafficer/tree/4cda6492e2692f542604cc6f1406623fd33ebc80) | Both rely on WinDivert. Throttle uses per-executable directional buckets. Latency Lab uses neither tool. |
+| [Crusader](https://github.com/Zoxc/crusader/tree/5d1e6e76fb9b2e6e618c72d2fe9f99dffac5abab) | TCP load with UDP latency measurement. Its client/server design requires a peer. |
+| [LagScope](https://github.com/sevencooper/LagScope/tree/f9f5eb5a5794d60f142603b77e981a0ddc3d8e7f), [PingLab](https://github.com/woldbx/pinglab/tree/0f72386d2b2d2d10fa8dffbd39ea30c1b32696ee) and [PingTester-Pro](https://github.com/Robo-YT/PingTester-Pro/tree/516bafb830a71fa7df7e95bda73940f563b17b1f) | Windows gaming diagnostics already cover multiple paths, Wi-Fi and loaded latency. Treat path comparisons as clues. |
+
+## Windows outbound feasibility
+
+Microsoft documents [outbound job limits](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_net_rate_control_information) and [assignment constraints](https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-assignprocesstojobobject). A job can include descendants. Nested jobs constrain placement of the rate rule. This is unsuitable as a general reversible switch for arbitrary running apps. Use a disposable process only.
+
+An unelevated child on this laptop successfully set, queried, updated and disabled the policy. Clearing a fresh job initially failed with error 87. The corrected probe queries the untouched job first. One UDP loopback trial used 4 seconds per window, 20 exchanges/s, 1,200 bytes up and 4 bytes back. Unrestricted, requested 4,096 bytes/s, and cleared each delivered all 80 requests (96,000 upward payload bytes each). Median application RTT was 0.181, 0.180 and 0.176 ms respectively. A separate application-paced check at 3 Hz delivered 12 requests (14,400 upward bytes) in the same nominal duration.
+
+This short loopback test showed no observable enforcement. It leaves open how Windows handles longer transfers and routed traffic.

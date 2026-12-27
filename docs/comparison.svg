@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" font-family="Arial, Helvetica, sans-serif">
+<rect x="0.00" y="0" width="960.00" height="410" fill="#fafbfc"/>
+<text x="26" y="37" fill="#182c3a" text-anchor="start" font-size="23" font-weight="700">Sender response by network condition</text>
+<text x="26" y="65" fill="#526573" text-anchor="start" font-size="16" font-weight="400">Simulation  /  mean of 20 paired runs per condition</text>
+<rect x="595.00" y="26" width="17.00" height="12" fill="#186597"/>
+<text x="620" y="38" fill="#186597" text-anchor="start" font-size="16" font-weight="700">Plain backoff</text>
+<rect x="762.00" y="26" width="17.00" height="12" fill="#b7471c"/>
+<text x="787" y="38" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">With effect check</text>
+<rect x="26.00" y="119" width="907.00" height="1" fill="#dce3e8"/>
+<text x="26" y="159" fill="#182c3a" text-anchor="start" font-size="17" font-weight="700">Sender only</text>
+<rect x="26.00" y="191" width="907.00" height="1" fill="#dce3e8"/>
+<text x="26" y="231" fill="#182c3a" text-anchor="start" font-size="17" font-weight="700">Shared link</text>
+<rect x="26.00" y="263" width="907.00" height="1" fill="#dce3e8"/>
+<text x="26" y="303" fill="#182c3a" text-anchor="start" font-size="17" font-weight="700">Reverse delay</text>
+<rect x="26.00" y="335" width="907.00" height="1" fill="#dce3e8"/>
+<text x="26" y="375" fill="#182c3a" text-anchor="start" font-size="17" font-weight="700">Mixed</text>
+<text x="193" y="104" fill="#182c3a" text-anchor="start" font-size="17" font-weight="700">Delivered payload  /  Mbps</text>
+<rect x="193.00" y="137" width="183.48" height="13" fill="#186597"/>
+<text x="384.48117135148755" y="149" fill="#186597" text-anchor="start" font-size="16" font-weight="700">10.48</text>
+<rect x="193.00" y="159" width="183.48" height="13" fill="#b7471c"/>
+<text x="384.48117135148755" y="171" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">10.48</text>
+<rect x="193.00" y="209" width="87.15" height="13" fill="#186597"/>
+<text x="288.14860771574934" y="221" fill="#186597" text-anchor="start" font-size="16" font-weight="700">4.98</text>
+<rect x="193.00" y="231" width="87.53" height="13" fill="#b7471c"/>
+<text x="288.53129072487866" y="243" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">5.00</text>
+<rect x="193.00" y="281" width="82.27" height="13" fill="#186597"/>
+<text x="283.269824289508" y="293" fill="#186597" text-anchor="start" font-size="16" font-weight="700">4.70</text>
+<rect x="193.00" y="303" width="265.63" height="13" fill="#b7471c"/>
+<text x="466.63288888889383" y="315" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">15.18</text>
+<rect x="193.00" y="353" width="42.84" height="13" fill="#186597"/>
+<text x="243.84235680950763" y="365" fill="#186597" text-anchor="start" font-size="16" font-weight="700">2.45</text>
+<rect x="193.00" y="375" width="80.93" height="13" fill="#b7471c"/>
+<text x="281.9292305146445" y="387" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">4.62</text>
+<text x="584" y="104" fill="#182c3a" text-anchor="start" font-size="17" font-weight="700">95th percentile excess RTT  /  ms</text>
+<rect x="584.00" y="137" width="152.68" height="13" fill="#186597"/>
+<text x="744.6782369804072" y="149" fill="#186597" text-anchor="start" font-size="16" font-weight="700">190.85</text>
+<rect x="584.00" y="159" width="152.68" height="13" fill="#b7471c"/>
+<text x="744.6782369804072" y="171" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">190.85</text>
+<rect x="584.00" y="209" width="197.92" height="13" fill="#186597"/>
+<text x="789.9175771087332" y="221" fill="#186597" text-anchor="start" font-size="16" font-weight="700">247.40</text>
+<rect x="584.00" y="231" width="197.95" height="13" fill="#b7471c"/>
+<text x="789.9463621524364" y="243" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">247.43</text>
+<rect x="584.00" y="281" width="53.73" height="13" fill="#186597"/>
+<text x="645.7271436944586" y="293" fill="#186597" text-anchor="start" font-size="16" font-weight="700">67.16</text>
+<rect x="584.00" y="303" width="57.46" height="13" fill="#b7471c"/>
+<text x="649.4566932559686" y="315" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">71.82</text>
+<rect x="584.00" y="353" width="151.70" height="13" fill="#186597"/>
+<text x="743.7010559498233" y="365" fill="#186597" text-anchor="start" font-size="16" font-weight="700">189.63</text>
+<rect x="584.00" y="375" width="260.46" height="13" fill="#b7471c"/>
+<text x="852.4642682567812" y="387" fill="#b7471c" text-anchor="start" font-size="16" font-weight="700">325.58</text>
+</svg>
